@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Sinistro Fatal - AMC</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+        }
+        .report-container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: #ffffff;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        h2 {
+            text-align: center;
+            color: #d32f2f;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 600;
+            text-transform: uppercase;
+            background-color: #ffebee;
+            padding: 10px;
+            border-radius: 6px;
+            border-bottom: 3px solid #d32f2f;
+        }
+        h3 {
+            color: #c62828;
+            margin: 30px 0 20px;
+            font-size: 20px;
+            font-weight: 500;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 5px;
+        }
+        h4 {
+            color: #666;
+            margin: 20px 0 10px;
+            font-size: 16px;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-top: 15px;
+            color: #333;
+            font-size: 14px;
+        }
+        label.required::after {
+            content: " *";
+            color: #d32f2f;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #d0d0d0;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            background-color: #fafafa;
+            transition: border-color 0.3s;
+            text-transform: uppercase;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #d32f2f;
+            outline: none;
+            background-color: #fff;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 15px 10px 0 0;
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #b71c1c;
+        }
+        .container {
+            border: 1px solid #e5e5e5;
+            padding: 15px;
+            margin-top: 15px;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+        }
+        .item {
+            border: 1px solid #e0e0e0;
+            padding: 15px 50px 15px 15px;
+            margin-top: 15px;
+            background-color: #fff;
+            border-radius: 6px;
+            position: relative;
+        }
+        .section {
+            padding: 20px;
+            background-color: #fefefe;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ececec;
+        }
+        .row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .row > div {
+            flex: 1;
+            min-width: 200px;
+        }
+        .btnRemover {
+            background-color: #d32f2f;
+            padding: 6px 12px;
+            font-size: 12px;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+        }
+        .image-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .image-slot {
+            border: 2px dashed #d0d0d0;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            background-color: #fafafa;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-slot img {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        .image-slot button {
+            margin: 3px;
+            font-size: 11px;
+            padding: 6px 10px;
+        }
+        .image-slot input[type="file"] {
+            display: none;
+        }
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            font-weight: normal;
+        }
+        .radio-group input[type="radio"] {
+            width: auto;
+            margin: 0 6px 0 0;
+            padding: 0;
+        }
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            font-weight: normal;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0 6px 0 0;
+            padding: 0;
+        }
+        .error-message {
+            color: #d32f2f;
+            font-size: 14px;
+            margin-top: 15px;
+            display: none;
+            font-weight: 500;
+        }
+        .outro-campo {
+            display: none;
+            margin-top: 10px;
+        }
+        .campo-oculto {
+            display: none;
+        }
+        @media (max-width: 600px) {
+            .row > div { min-width: 100%; }
+            button { width: 100%; margin: 8px 0; }
+            .report-container { padding: 15px; }
+            .image-container { grid-template-columns: 1fr; }
+            .item { padding: 15px 15px 50px 15px; }
+            .btnRemover {
+                position: static;
+                width: 100%;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="report-container">
+        <h2>RELATÓRIO DE SINISTRO FATAL - AMC</h2>
+
+        <!-- SEÇÃO 1: DADOS GERAIS -->
+        <div class="section">
+            <h3>1. DADOS GERAIS</h3>
+            <div class="row">
+                <div>
+                    <label for="data" class="required">Data:</label>
+                    <input type="date" id="data" required>
+                </div>
+                <div>
+                    <label for="hora" class="required">Hora:</label>
+                    <input type="time" id="hora" required>
+                </div>
+            </div>
+            <label for="tipoSinistro" class="required">Tipo de Sinistro:</label>
+            <select id="tipoSinistro" required onchange="toggleOutroTipoSinistro()">
+                <option value="">Selecione</option>
+                <option value="COLISÃO">Colisão</option>
+                <option value="ATROPELAMENTO">Atropelamento</option>
+                <option value="CAPOTAMENTO">Capotamento</option>
+                <option value="OUTROS">Outros</option>
+            </select>
+            <input type="text" id="outroTipoSinistro" class="outro-campo" placeholder="Especifique o tipo de sinistro">
+            
+            <label for="logradouro" class="required">Logradouro:</label>
+            <input type="text" id="logradouro" placeholder="Ex: Av. Presidente Costa e Silva" required>
+            <div class="row">
+                <div>
+                    <label for="numero">Número/Referência:</label>
+                    <input type="text" id="numero" placeholder="Ex: 2527 ou próximo ao shopping">
+                </div>
+                <div>
+                    <label for="bairro" class="required">Bairro:</label>
+                    <input type="text" id="bairro" placeholder="Ex: Centro" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 2: VEÍCULOS -->
+        <div class="section">
+            <h3>2. VEÍCULOS ENVOLVIDOS</h3>
+            <div id="veiculosContainer" class="container"></div>
+            <button id="btnVeiculo"><i class="fas fa-plus"></i> Adicionar Veículo</button>
+        </div>
+
+        <!-- SEÇÃO 3: ENVOLVIDOS -->
+        <div class="section">
+            <h3>3. ENVOLVIDOS</h3>
+            <div id="envolvidosContainer" class="container"></div>
+            <button id="btnEnvolvido"><i class="fas fa-user-plus"></i> Adicionar Envolvido</button>
+        </div>
+
+        <!-- SEÇÃO 4: DINÂMICA -->
+        <div class="section">
+            <h3>4. DINÂMICA DO SINISTRO</h3>
+            <label for="dinamica" class="required">Descrição:</label>
+            <textarea id="dinamica" rows="5" placeholder="Descreva detalhadamente como ocorreu o sinistro..." required></textarea>
+        </div>
+
+        <!-- SEÇÃO 5: FATORES DE RISCO -->
+        <div class="section">
+            <h3>5. FATORES DE RISCO</h3>
+            <div id="fatoresContainer"></div>
+            
+            <label style="margin-top: 30px;">Câmeras no Local:</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" name="cameras" value="SIM"> Sim</label>
+            </div>
+
+            <label for="velocidade">Excesso de Velocidade (qual veículo):</label>
+            <textarea id="velocidade" rows="2" placeholder="Ex: Veículo 1 apresentava marcas de frenagem..."></textarea>
+
+            <label for="condicoesVia">Condições da Via:</label>
+            <textarea id="condicoesVia" rows="3" placeholder="Iluminação, sinalização, pavimento..."></textarea>
+
+            <label for="vestigios">Vestígios:</label>
+            <textarea id="vestigios" rows="2" placeholder="Óleo, areia, objetos..."></textarea>
+
+            <label for="outrosFatores">Outros Fatores:</label>
+            <textarea id="outrosFatores" rows="2"></textarea>
+        </div>
+
+        <!-- SEÇÃO 6: DOCUMENTAÇÃO -->
+        <div class="section">
+            <h3>6. DOCUMENTAÇÃO</h3>
+            <label for="boat">BOAT:</label>
+            <input type="text" id="boat">
+            
+            <h4>DRV (Documentos de Remoção de Veículos)</h4>
+            <div id="drvContainer" class="container"></div>
+            <button id="btnDRV"><i class="fas fa-plus"></i> Adicionar DRV</button>
+            
+            <h4>Testes de Alcoolemia</h4>
+            <div id="testeContainer" class="container"></div>
+            <button id="btnTeste"><i class="fas fa-plus"></i> Adicionar Teste</button>
+            
+            <h4>Outros Documentos</h4>
+            <div id="docContainer" class="container"></div>
+            <button id="btnDoc"><i class="fas fa-plus"></i> Adicionar Documento</button>
+        </div>
+
+        <!-- SEÇÃO 7: ÓRGÃOS -->
+        <div class="section">
+            <h3>7. ÓRGÃOS DE APOIO</h3>
+            <h4>AMC</h4>
+            <div id="amcContainer" class="container"></div>
+            <button id="btnAMC"><i class="fas fa-plus"></i> Adicionar AMC</button>
+            
+            <h4>PEFOCE</h4>
+            <div id="pefoceContainer" class="container"></div>
+            <button id="btnPEFOCE"><i class="fas fa-plus"></i> Adicionar PEFOCE</button>
+            
+            <h4>Polícia Militar</h4>
+            <div id="pmContainer" class="container"></div>
+            <button id="btnPM"><i class="fas fa-plus"></i> Adicionar PM</button>
+            
+            <h4>SAMU</h4>
+            <div id="samuContainer" class="container"></div>
+            <button id="btnSAMU"><i class="fas fa-plus"></i> Adicionar SAMU</button>
+            
+            <h4>Rabecão</h4>
+            <div id="rabecaoContainer" class="container"></div>
+            <button id="btnRabecao"><i class="fas fa-plus"></i> Adicionar Rabecão</button>
+            
+            <h4>Outros</h4>
+            <div id="outrosContainer" class="container"></div>
+            <button id="btnOutros"><i class="fas fa-plus"></i> Adicionar Outro Órgão</button>
+        </div>
+
+        <!-- SEÇÃO 8: IMAGENS -->
+        <div class="section">
+            <h3>8. IMAGENS DO LOCAL</h3>
+            <p style="color:#666;font-size:13px;">Adicione até 8 fotos do local (posição veículos, danos, sinalização)</p>
+            <div class="image-container" id="imgContainer"></div>
+        </div>
+
+        <!-- SEÇÃO 9: OBSERVAÇÕES -->
+        <div class="section">
+            <h3>9. OBSERVAÇÕES</h3>
+            <textarea id="observacoes" rows="4" placeholder="Informações adicionais..."></textarea>
+        </div>
+
+        <div id="errorMsg" class="error-message">Preencha os campos obrigatórios *</div>
+        <button id="btnSalvar"><i class="fas fa-save"></i> Salvar Rascunho</button>
+        <button id="btnCarregar"><i class="fas fa-folder-open"></i> Carregar Rascunho</button>
+        <button id="btnPDF"><i class="fas fa-file-pdf"></i> Gerar PDF</button>
+    </div>
+
+    <script>
+        let imgs = [];
+        let veiculosAtivos = [];
+        let envolvidosAtivos = [];
+
+        function toggleOutroTipoSinistro() {
+            const sel = document.getElementById('tipoSinistro');
+            const campo = document.getElementById('outroTipoSinistro');
+            campo.style.display = sel.value === 'OUTROS' ? 'block' : 'none';
+        }
+
+        // Criar slots de imagem
+        function criarImgs() {
+            const c = document.getElementById("imgContainer");
+            for (let i = 0; i < 8; i++) {
+                const s = document.createElement("div");
+                s.className = "image-slot";
+                s.id = `slot${i}`;
+                s.innerHTML = `
+                    <i class="fas fa-camera" style="font-size:35px;color:#ccc;margin-bottom:8px;"></i>
+                    <p style="color:#999;margin:8px 0;font-size:12px;">Foto ${i+1}</p>
+                    <input type="file" accept="image/*" id="img${i}">
+                    <button type="button" onclick="document.getElementById('img${i}').click()">
+                        <i class="fas fa-upload"></i> Galeria
+                    </button>
+                    <button type="button" onclick="camera(${i})" style="background-color:#4CAF50;">
+                        <i class="fas fa-camera"></i> Câmera
+                    </button>
+                `;
+                c.appendChild(s);
+                imgs.push(null);
+                document.getElementById(`img${i}`).addEventListener('change', (e) => carregarImg(i, e));
+            }
+        }
+
+        function carregarImg(i, e) {
+            const f = e.target.files[0];
+            if (f) {
+                const r = new FileReader();
+                r.onload = (ev) => {
+                    imgs[i] = ev.target.result;
+                    const s = document.getElementById(`slot${i}`);
+                    s.innerHTML = `
+                        <img src="${imgs[i]}">
+                        <button type="button" onclick="removerImg(${i})" style="background-color:#d32f2f;">
+                            <i class="fas fa-trash"></i> Remover
+                        </button>
+                    `;
+                };
+                r.readAsDataURL(f);
+            }
+        }
+
+        function camera(i) {
+            const inp = document.createElement('input');
+            inp.type = 'file';
+            inp.accept = 'image/*';
+            inp.capture = 'environment';
+            inp.onchange = (e) => carregarImg(i, e);
+            inp.click();
+        }
+
+        function removerImg(i) {
+            imgs[i] = null;
+            const s = document.getElementById(`slot${i}`);
+            s.innerHTML = `
+                <i class="fas fa-camera" style="font-size:35px;color:#ccc;margin-bottom:8px;"></i>
+                <p style="color:#999;margin:8px 0;font-size:12px;">Foto ${i+1}</p>
+                <input type="file" accept="image/*" id="img${i}">
+                <button type="button" onclick="document.getElementById('img${i}').click()">
+                    <i class="fas fa-upload"></i> Galeria
+                </button>
+                <button type="button" onclick="camera(${i})" style="background-color:#4CAF50;">
+                    <i class="fas fa-camera"></i> Câmera
+                </button>
+            `;
+            document.getElementById(`img${i}`).addEventListener('change', (e) => carregarImg(i, e));
+        }
+
+        // Adicionar Veículo
+        function addVeiculo() {
+            const novoId = veiculosAtivos.length > 0 ? Math.max(...veiculosAtivos) + 1 : 1;
+            veiculosAtivos.push(novoId);
+            
+            const c = document.getElementById("veiculosContainer");
+            const d = document.createElement("div");
+            d.className = "item";
+            d.dataset.veiculoId = novoId;
+            d.innerHTML = `
+                <button class="btnRemover" onclick="removerVeiculo(this, ${novoId})"><i class="fas fa-trash"></i></button>
+                <h4>Veículo ${novoId}</h4>
+                <label>Tipo:</label>
+                <select class="v-tipo" onchange="toggleOutroTipoVeiculo(this)">
+                    <option value="">Selecione</option>
+                    <option value="MOTOCICLETA">Motocicleta</option>
+                    <option value="AUTOMÓVEL">Automóvel</option>
+                    <option value="CAMINHÃO">Caminhão</option>
+                    <option value="ÔNIBUS">Ônibus</option>
+                    <option value="BICICLETA">Bicicleta</option>
+                    <option value="VEÍCULO AUTOPROPELIDO">Veíc. Autopropelido</option>
+                    <option value="OUTROS">Outros</option>
+                </select>
+                <input type="text" class="v-tipo-outro outro-campo" placeholder="Especifique o tipo de veículo">
+                <label>Placa:</label>
+                <input type="text" class="v-placa" placeholder="ABC-1234">
+                <label>Modelo/Marca:</label>
+                <input type="text" class="v-modelo" placeholder="Honda CG 150">
+                <label>Ano/Licenc.:</label>
+                <input type="text" class="v-ano" placeholder="2020/2024">
+            `;
+            c.appendChild(d);
+            atualizarVinc();
+            atualizarFatores();
+        }
+
+        function toggleOutroTipoVeiculo(sel) {
+            const campo = sel.nextElementSibling;
+            campo.style.display = sel.value === 'OUTROS' ? 'block' : 'none';
+        }
+
+        function removerVeiculo(btn, id) {
+            btn.parentElement.remove();
+            veiculosAtivos = veiculosAtivos.filter(v => v !== id);
+            atualizarVinc();
+            atualizarFatores();
+        }
+
+        // Adicionar Envolvido
+        function addEnvolvido() {
+            const novoId = envolvidosAtivos.length > 0 ? Math.max(...envolvidosAtivos) + 1 : 1;
+            envolvidosAtivos.push(novoId);
+            
+            const c = document.getElementById("envolvidosContainer");
+            const d = document.createElement("div");
+            d.className = "item";
+            d.dataset.envolvidoId = novoId;
+            d.innerHTML = `
+                <button class="btnRemover" onclick="removerEnvolvido(this, ${novoId})"><i class="fas fa-trash"></i></button>
+                <h4>Envolvido ${novoId}</h4>
+                <label>Vinculação:</label>
+                <select class="e-vinc" onchange="toggleCamposEnvolvido(this)">
+                    <option value="PEDESTRE">Pedestre</option>
+                    <option value="ANIMAL">Animal</option>
+                    <option value="NÃO IDENTIFICADO">Não Identificado</option>
+                    ${getVeicOpts()}
+                </select>
+                <div class="campos-animal campo-oculto">
+                    <label>Tipo de Animal:</label>
+                    <input type="text" class="e-animal" placeholder="Ex: Cachorro, Cavalo, Gato">
+                </div>
+                <div class="campos-pessoa">
+                    <label>Nome:</label>
+                    <input type="text" class="e-nome">
+                    <div class="row">
+                        <div><label>RG:</label><input type="text" class="e-rg"></div>
+                        <div><label>CPF:</label><input type="text" class="e-cpf"></div>
+                    </div>
+                    <div class="row">
+                        <div><label>Nasc.:</label><input type="date" class="e-nasc"></div>
+                        <div><label>Idade:</label><input type="text" class="e-idade" placeholder="24 anos"></div>
+                    </div>
+                    <div class="row">
+                        <div><label>CNH:</label><input type="text" class="e-cnh"></div>
+                        <div><label>Categ.:</label><input type="text" class="e-cat" placeholder="A/B"></div>
+                    </div>
+                    <label>Tipo:</label>
+                    <select class="e-tipo">
+                        <option value="CONDUTOR">Condutor</option>
+                        <option value="PASSAGEIRO">Passageiro</option>
+                        <option value="PEDESTRE">Pedestre</option>
+                    </select>
+                    <label>Condição:</label>
+                    <select class="e-condicao">
+                        <option value="VÍTIMA FATAL">Vítima Fatal</option>
+                        <option value="FERIDO GRAVE">Ferido Grave</option>
+                        <option value="FERIDO LEVE">Ferido Leve</option>
+                        <option value="ILESO">Ileso</option>
+                    </select>
+                </div>
+            `;
+            c.appendChild(d);
+            atualizarFatores();
+        }
+
+        function toggleCamposEnvolvido(sel) {
+            const item = sel.closest('.item');
+            const camposAnimal = item.querySelector('.campos-animal');
+            const camposPessoa = item.querySelector('.campos-pessoa');
+            
+            if (sel.value === 'ANIMAL') {
+                camposAnimal.classList.remove('campo-oculto');
+                camposPessoa.classList.add('campo-oculto');
+            } else if (sel.value === 'NÃO IDENTIFICADO') {
+                camposAnimal.classList.add('campo-oculto');
+                camposPessoa.classList.add('campo-oculto');
+            } else {
+                camposAnimal.classList.add('campo-oculto');
+                camposPessoa.classList.remove('campo-oculto');
+            }
+            atualizarFatores();
+        }
+
+        function removerEnvolvido(btn, id) {
+            btn.parentElement.remove();
+            envolvidosAtivos = envolvidosAtivos.filter(e => e !== id);
+            atualizarFatores();
+        }
+
+        function getVeicOpts() {
+            let o = '';
+            veiculosAtivos.forEach(id => {
+                o += `<option value="VEÍCULO ${id}">Veículo ${id}</option>`;
+            });
+            return o;
+        }
+
+        function atualizarVinc() {
+            const sels = document.querySelectorAll('.e-vinc');
+            sels.forEach(s => {
+                const v = s.value;
+                const opts = `
+                    <option value="PEDESTRE">Pedestre</option>
+                    <option value="ANIMAL">Animal</option>
+                    <option value="NÃO IDENTIFICADO">Não Identificado</option>
+                    ${getVeicOpts()}
+                `;
+                s.innerHTML = opts;
+                if (v) s.value = v;
+            });
+        }
+
+        function atualizarFatores() {
+            const container = document.getElementById('fatoresContainer');
+            container.innerHTML = '';
+            
+            const envolvidos = document.querySelectorAll('#envolvidosContainer .item');
+            envolvidos.forEach((env, idx) => {
+                const vinc = env.querySelector('.e-vinc').value;
+                const id = env.dataset.envolvidoId;
+                
+                if (vinc !== 'ANIMAL' && vinc !== 'NÃO IDENTIFICADO') {
+                    const div = document.createElement('div');
+                    div.style.marginBottom = '20px';
+                    div.style.padding = '15px';
+                    div.style.backgroundColor = '#f9f9f9';
+                    div.style.borderRadius = '6px';
+                    div.innerHTML = `
+                        <h4 style="margin-top:0;">Envolvido ${id}</h4>
+                        <label>Capacete:</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="capacete-${id}" value="SIM"> Sim</label>
+                            <label><input type="radio" name="capacete-${id}" value="NÃO"> Não</label>
+                            <label><input type="radio" name="capacete-${id}" value="N/A" checked> Não se aplica</label>
+                        </div>
+                        <label>Cinto de Segurança:</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="cinto-${id}" value="SIM"> Sim</label>
+                            <label><input type="radio" name="cinto-${id}" value="NÃO"> Não</label>
+                            <label><input type="radio" name="cinto-${id}" value="N/A" checked> Não se aplica</label>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                }
+            });
+        }
+
+        // DRV e Testes
+        function addDRV() {
+            const c = document.getElementById("drvContainer");
+            const d = document.createElement("div");
+            d.className = "item";
+            d.innerHTML = `
+                <button class="btnRemover" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>
+                <div class="row">
+                    <div><label>Veículo:</label>
+                        <select class="drv-veiculo">
+                            <option value="">Selecione</option>
+                            ${getVeicOptsSimples()}
+                        </select>
+                    </div>
+                    <div><label>Número DRV:</label><input type="text" class="drv-numero"></div>
+                </div>
+            `;
+            c.appendChild(d);
+        }
+
+        function addTeste() {
+            const c = document.getElementById("testeContainer");
+            const d = document.createElement("div");
+            d.className = "item";
+            d.innerHTML = `
+                <button class="btnRemover" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>
+                <div class="row">
+                    <div><label>Envolvido:</label>
+                        <select class="teste-envolvido">
+                            <option value="">Selecione</option>
+                            ${getEnvOptsSimples()}
+                        </select>
+                    </div>
+                    <div><label>Número Teste:</label><input type="text" class="teste-numero"></div>
+                    <div><label>Resultado:</label><input type="text" class="teste-resultado" placeholder="Negativo/Positivo"></div>
+                </div>
+            `;
+            c.appendChild(d);
+        }
+
+        function getVeicOptsSimples() {
+            let o = '';
+            veiculosAtivos.forEach(id => {
+                o += `<option value="${id}">Veículo ${id}</option>`;
+            });
+            return o;
+        }
+
+        function getEnvOptsSimples() {
+            let o = '';
+            envolvidosAtivos.forEach(id => {
+                o += `<option value="${id}">Envolvido ${id}</option>`;
+            });
+            return o;
+        }
+
+        // Adicionar Documento
+        function addDoc() {
+            const c = document.getElementById("docContainer");
+            const d = document.createElement("div");
+            d.className = "item";
+            d.innerHTML = `
+                <button class="btnRemover" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>
+                <div class="row">
+                    <div><label>Tipo:</label><input type="text" placeholder="Laudo, etc"></div>
+                    <div><label>Número:</label><input type="text"></div>
+                </div>
+            `;
+            c.appendChild(d);
+        }
+
+        // Adicionar Órgão
+        function addOrgao(t) {
+            const c = document.getElementById(t + "Container");
+            const d = document.createElement("div");
+            d.className = "item";
+            let h = '<button class="btnRemover" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>';
+            
+            if (t === "amc") {
+                h += '<label>Viatura:</label><input type="text" class="orgao-viatura" placeholder="VT-163">';
+                h += '<label>Agentes:</label><input type="text" class="orgao-info" placeholder="Nome dos agentes">';
+            } else if (t === "pefoce") {
+                h += '<label>Viatura:</label><input type="text" class="orgao-viatura" placeholder="VTR-7121">';
+                h += '<label>Perito:</label><input type="text" class="orgao-perito">';
+                h += '<label>Motorista:</label><input type="text" class="orgao-motorista">';
+            } else if (t === "pm") {
+                h += '<label>Viatura:</label><input type="text" class="orgao-viatura" placeholder="VTR-21362">';
+                h += '<label>Equipe:</label><input type="text" class="orgao-info" placeholder="Sgt, Cb...">';
+            } else if (t === "samu") {
+                h += '<label>Viatura:</label><input type="text" class="orgao-viatura" placeholder="49">';
+                h += '<label>Médico:</label><input type="text" class="orgao-medico">';
+                h += '<label>Enfermeiro(a):</label><input type="text" class="orgao-enfermeiro">';
+                h += '<label>Motorista:</label><input type="text" class="orgao-motorista">';
+            } else if (t === "rabecao") {
+                h += '<label>Viatura:</label><input type="text" class="orgao-viatura" placeholder="7205">';
+                h += '<label>Motorista:</label><input type="text" class="orgao-motorista">';
+                h += '<label>Auxiliar:</label><input type="text" class="orgao-auxiliar">';
+            } else {
+                h += '<label>Órgão:</label><input type="text" class="orgao-nome">';
+                h += '<label>Informações:</label><input type="text" class="orgao-info">';
+            }
+            d.innerHTML = h;
+            c.appendChild(d);
+        }
+
+        // Validar
+        function validar() {
+            const req = document.querySelectorAll('input[required], select[required], textarea[required]');
+            let ok = true;
+            req.forEach(r => {
+                if (!r.value.trim()) {
+                    r.style.borderColor = "#d32f2f";
+                    ok = false;
+                } else {
+                    r.style.borderColor = "#d0d0d0";
+                }
+            });
+            return ok;
+        }
+
+        function formatarData(data) {
+            const [ano, mes, dia] = data.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        // Gerar PDF
+        async function gerarPDF() {
+            if (!validar()) {
+                document.getElementById("errorMsg").style.display = "block";
+                return;
+            }
+            document.getElementById("errorMsg").style.display = "none";
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+            const margemEsquerda = 10;
+            const larguraMaxima = 190;
+            const alturaPagina = 297;
+            const alturaCabecalho = 15;
+            const alturaRodape = 15;
+            let y = alturaCabecalho + 15;
+            let paginaAtual = 1;
+
+            const urlCabecalho = "https://i.imgur.com/ugHshEu.jpeg";
+            const urlRodape = "https://i.imgur.com/9QqgR97.jpg";
+            const data = document.getElementById('data').value;
+            const hora = document.getElementById('hora').value;
+            const logradouro = document.getElementById('logradouro').value.substring(0, 30);
+            const fileName = `Sinistro_Fatal_${data.split('-').reverse().join('_')}_${logradouro.replace(/\s+/g, '_')}.pdf`;
+
+            async function carregarImagem(url) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.crossOrigin = "Anonymous";
+                    img.onload = () => resolve(img);
+                    img.onerror = reject;
+                    img.src = url;
+                });
+            }
+
+            async function adicionarCabecalho() {
+                try {
+                    const img = await carregarImagem(urlCabecalho);
+                    doc.addImage(img, "JPEG", margemEsquerda, 2, larguraMaxima, alturaCabecalho - 2);
+                } catch (error) {
+                    console.error("Erro ao carregar cabeçalho:", error);
+                }
+            }
+
+            async function adicionarRodape() {
+                try {
+                    const img = await carregarImagem(urlRodape);
+                    doc.addImage(img, "JPEG", margemEsquerda, alturaPagina - alturaRodape, larguraMaxima, alturaRodape);
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(8);
+                    doc.setTextColor(100);
+                    doc.text(`Página ${paginaAtual}`, 200 - doc.getTextWidth(`Página ${paginaAtual}`), alturaPagina - 2);
+                } catch (error) {
+                    console.error("Erro ao carregar rodapé:", error);
+                }
+            }
+
+            function verificarEspacoNovaPagina(alturaRequerida) {
+                if (y + alturaRequerida > alturaPagina - alturaRodape - 10) {
+                    adicionarRodape();
+                    doc.addPage();
+                    paginaAtual++;
+                    adicionarCabecalho();
+                    y = alturaCabecalho + 15;
+                    return true;
+                }
+                return false;
+            }
+
+            function adicionarTitulo(texto) {
+                verificarEspacoNovaPagina(10);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(14);
+                doc.setTextColor(211, 47, 47);
+                doc.text(texto.toUpperCase(), margemEsquerda, y);
+                y += 8;
+            }
+
+            function adicionarLinha(texto, negrito = false, tamanho = 10) {
+                verificarEspacoNovaPagina(6);
+                doc.setFont("helvetica", negrito ? "bold" : "normal");
+                doc.setFontSize(tamanho);
+                doc.setTextColor(0, 0, 0);
+                const linhas = doc.splitTextToSize(texto.toUpperCase(), larguraMaxima - 5);
+                linhas.forEach(linha => {
+                    verificarEspacoNovaPagina(5);
+                    doc.text(linha, margemEsquerda, y);
+                    y += 5;
+                });
+            }
+
+            function adicionarCampo(rotulo, valor) {
+                if (!valor || valor.trim() === '') return;
+                verificarEspacoNovaPagina(5);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                doc.text(`${rotulo.toUpperCase()}: ${valor.toUpperCase()}`, margemEsquerda + 2, y);
+                y += 5;
+            }
+
+            function adicionarLinhaFina() {
+                verificarEspacoNovaPagina(3);
+                doc.setDrawColor(220, 220, 220);
+                doc.setLineWidth(0.1);
+                doc.line(margemEsquerda, y, margemEsquerda + larguraMaxima, y);
+                y += 3;
+            }
+
+            function adicionarCaixa(texto) {
+                if (!texto || texto.trim() === '') return;
+                const linhas = doc.splitTextToSize(texto.toUpperCase(), larguraMaxima - 10);
+                const alturaTexto = linhas.length * 5;
+                const padding = 3;
+                const alturaCaixa = alturaTexto + 2 * padding;
+                
+                verificarEspacoNovaPagina(alturaCaixa + 5);
+                
+                doc.setDrawColor(200, 200, 200);
+                doc.setLineWidth(0.3);
+                doc.rect(margemEsquerda, y, larguraMaxima, alturaCaixa);
+                doc.setTextColor(0, 0, 0);
+                doc.setFontSize(10);
+                linhas.forEach((linha, idx) => {
+                    doc.text(linha, margemEsquerda + padding, y + padding + 4 + (idx * 5));
+                });
+                y += alturaCaixa + 5;
+            }
+
+            await adicionarCabecalho();
+
+            // 1. DADOS GERAIS
+            adicionarTitulo("1. DADOS GERAIS");
+            adicionarCampo("DATA", formatarData(data));
+            adicionarCampo("HORA", hora);
+            const tipoSinistro = document.getElementById('tipoSinistro').value;
+            const tipoFinal = tipoSinistro === 'OUTROS' ? document.getElementById('outroTipoSinistro').value : tipoSinistro;
+            adicionarCampo("TIPO", tipoFinal);
+            adicionarCampo("LOCAL", `${document.getElementById('logradouro').value}, ${document.getElementById('numero').value}`);
+            adicionarCampo("BAIRRO", document.getElementById('bairro').value);
+            adicionarLinhaFina();
+            y += 3;
+
+            // 2. VEÍCULOS
+            const veiculos = document.querySelectorAll("#veiculosContainer .item");
+            if (veiculos.length > 0) {
+                adicionarTitulo("2. VEÍCULOS ENVOLVIDOS");
+                veiculos.forEach((v) => {
+                    const id = v.dataset.veiculoId;
+                    const tipo = v.querySelector(".v-tipo").value;
+                    const tipoOutro = v.querySelector(".v-tipo-outro").value;
+                    const tipoFinal = tipo === 'OUTROS' ? tipoOutro : tipo;
+                    const placa = v.querySelector(".v-placa").value;
+                    const modelo = v.querySelector(".v-modelo").value;
+                    const ano = v.querySelector(".v-ano").value;
+                    
+                    adicionarLinha(`VEÍCULO ${id}:`, true);
+                    adicionarCampo("  TIPO", tipoFinal);
+                    adicionarCampo("  PLACA", placa);
+                    adicionarCampo("  MODELO/MARCA", modelo);
+                    adicionarCampo("  ANO/LICENCIAMENTO", ano);
+                    adicionarLinhaFina();
+                });
+                y += 3;
+            }
+
+            // 3. ENVOLVIDOS
+            const envolvidos = document.querySelectorAll("#envolvidosContainer .item");
+            if (envolvidos.length > 0) {
+                adicionarTitulo("3. ENVOLVIDOS");
+                envolvidos.forEach((e) => {
+                    const id = e.dataset.envolvidoId;
+                    const vinc = e.querySelector(".e-vinc").value;
+                    
+                    if (vinc === 'ANIMAL') {
+                        const animal = e.querySelector(".e-animal").value;
+                        adicionarLinha(`ENVOLVIDO ${id} (${vinc}): ${animal}`, true);
+                    } else if (vinc === 'NÃO IDENTIFICADO') {
+                        adicionarLinha(`ENVOLVIDO ${id}: NÃO IDENTIFICADO`, true);
+                    } else {
+                        const nome = e.querySelector(".e-nome").value;
+                        const tipo = e.querySelector(".e-tipo").value;
+                        const condicao = e.querySelector(".e-condicao").value;
+                        const rg = e.querySelector(".e-rg").value;
+                        const cpf = e.querySelector(".e-cpf").value;
+                        const nasc = e.querySelector(".e-nasc").value;
+                        const idade = e.querySelector(".e-idade").value;
+                        const cnh = e.querySelector(".e-cnh").value;
+                        const cat = e.querySelector(".e-cat").value;
+                        
+                        adicionarLinha(`ENVOLVIDO ${id} (${vinc}): ${nome}`, true);
+                        adicionarCampo("  TIPO/CONDIÇÃO", `${tipo} - ${condicao}`);
+                        if (rg) adicionarCampo("  RG", rg);
+                        if (cpf) adicionarCampo("  CPF", cpf);
+                        if (nasc) adicionarCampo("  DATA NASCIMENTO", formatarData(nasc));
+                        if (idade) adicionarCampo("  IDADE", idade);
+                        if (cnh) adicionarCampo("  CNH", cnh);
+                        if (cat) adicionarCampo("  CATEGORIA", cat);
+                    }
+                    adicionarLinhaFina();
+                });
+                y += 3;
+            }
+
+            // 4. DINÂMICA
+            adicionarTitulo("4. DINÂMICA DO SINISTRO");
+            adicionarCaixa(document.getElementById('dinamica').value);
+            y += 3;
+
+            // 5. FATORES DE RISCO
+            adicionarTitulo("5. FATORES DE RISCO");
+            
+            envolvidosAtivos.forEach(id => {
+                const capacete = document.querySelector(`input[name="capacete-${id}"]:checked`);
+                const cinto = document.querySelector(`input[name="cinto-${id}"]:checked`);
+                
+                if (capacete || cinto) {
+                    adicionarLinha(`ENVOLVIDO ${id}:`, true);
+                    if (capacete && capacete.value !== 'N/A') {
+                        adicionarCampo("  CAPACETE", capacete.value);
+                    }
+                    if (cinto && cinto.value !== 'N/A') {
+                        adicionarCampo("  CINTO DE SEGURANÇA", cinto.value);
+                    }
+                    adicionarLinhaFina();
+                }
+            });
+            
+            const cameras = document.querySelector('input[name="cameras"]:checked');
+            adicionarCampo("CÂMERAS NO LOCAL", cameras ? 'SIM' : 'NÃO');
+            
+            const velocidade = document.getElementById('velocidade').value;
+            if (velocidade) {
+                adicionarCampo("EXCESSO DE VELOCIDADE", velocidade);
+            }
+            
+            const condicoes = document.getElementById('condicoesVia').value;
+            if (condicoes) {
+                adicionarLinha("CONDIÇÕES DA VIA:", true);
+                adicionarCaixa(condicoes);
+            }
+            
+            const vestigios = document.getElementById('vestigios').value;
+            if (vestigios) {
+                adicionarCampo("VESTÍGIOS", vestigios);
+            }
+            
+            const outrosFatores = document.getElementById('outrosFatores').value;
+            if (outrosFatores) {
+                adicionarCampo("OUTROS FATORES", outrosFatores);
+            }
+            y += 3;
+
+            // 6. DOCUMENTAÇÃO
+            adicionarTitulo("6. DOCUMENTAÇÃO");
+            adicionarCampo("BOAT", document.getElementById('boat').value);
+            
+            const drvs = document.querySelectorAll("#drvContainer .item");
+            if (drvs.length > 0) {
+                adicionarLinha("DRV:", true);
+                drvs.forEach(drv => {
+                    const veic = drv.querySelector('.drv-veiculo').value;
+                    const num = drv.querySelector('.drv-numero').value;
+                    adicionarCampo(`  VEÍCULO ${veic}`, num);
+                });
+            }
+            
+            const testes = document.querySelectorAll("#testeContainer .item");
+            if (testes.length > 0) {
+                adicionarLinha("TESTES DE ALCOOLEMIA:", true);
+                testes.forEach(teste => {
+                    const env = teste.querySelector('.teste-envolvido').value;
+                    const num = teste.querySelector('.teste-numero').value;
+                    const res = teste.querySelector('.teste-resultado').value;
+                    adicionarCampo(`  ENVOLVIDO ${env}`, `TESTE ${num} - ${res}`);
+                });
+            }
+            
+            const docs = document.querySelectorAll("#docContainer .item");
+            if (docs.length > 0) {
+                adicionarLinha("OUTROS DOCUMENTOS:", true);
+                docs.forEach(dc => {
+                    const inputs = dc.querySelectorAll('input');
+                    adicionarCampo(`  ${inputs[0].value}`, inputs[1].value);
+                });
+            }
+            y += 3;
+
+            // 7. ÓRGÃOS
+            adicionarTitulo("7. ÓRGÃOS DE APOIO");
+            
+            const amcs = document.querySelectorAll('#amcContainer .item');
+            if (amcs.length > 0) {
+                adicionarLinha("AMC:", true);
+                amcs.forEach(a => {
+                    const vtr = a.querySelector('.orgao-viatura').value;
+                    const ag = a.querySelector('.orgao-info').value;
+                    adicionarCampo(`  ${vtr}`, ag);
+                });
+                adicionarLinhaFina();
+            }
+            
+            const pefos = document.querySelectorAll('#pefoceContainer .item');
+            if (pefos.length > 0) {
+                adicionarLinha("PEFOCE:", true);
+                pefos.forEach(p => {
+                    const vtr = p.querySelector('.orgao-viatura').value;
+                    const per = p.querySelector('.orgao-perito').value;
+                    const mot = p.querySelector('.orgao-motorista')?.value;
+                    adicionarCampo(`  VTR ${vtr}`, `PERITO: ${per}${mot ? ' | MOTORISTA: ' + mot : ''}`);
+                });
+                adicionarLinhaFina();
+            }
+            
+            const pms = document.querySelectorAll('#pmContainer .item');
+            if (pms.length > 0) {
+                adicionarLinha("POLÍCIA MILITAR:", true);
+                pms.forEach(pm => {
+                    const vtr = pm.querySelector('.orgao-viatura').value;
+                    const eq = pm.querySelector('.orgao-info').value;
+                    adicionarCampo(`  VTR ${vtr}`, eq);
+                });
+                adicionarLinhaFina();
+            }
+            
+            const samus = document.querySelectorAll('#samuContainer .item');
+            if (samus.length > 0) {
+                adicionarLinha("SAMU:", true);
+                samus.forEach(s => {
+                    const vtr = s.querySelector('.orgao-viatura').value;
+                    const med = s.querySelector('.orgao-medico').value;
+                    const enf = s.querySelector('.orgao-enfermeiro')?.value;
+                    const mot = s.querySelector('.orgao-motorista')?.value;
+                    let info = `MÉDICO: ${med}`;
+                    if (enf) info += ` | ENFERMEIRO: ${enf}`;
+                    if (mot) info += ` | MOTORISTA: ${mot}`;
+                    adicionarCampo(`  VTR ${vtr}`, info);
+                });
+                adicionarLinhaFina();
+            }
+            
+            const rabs = document.querySelectorAll('#rabecaoContainer .item');
+            if (rabs.length > 0) {
+                adicionarLinha("RABECÃO:", true);
+                rabs.forEach(r => {
+                    const vtr = r.querySelector('.orgao-viatura').value;
+                    const mot = r.querySelector('.orgao-motorista').value;
+                    const aux = r.querySelector('.orgao-auxiliar').value;
+                    adicionarCampo(`  VTR ${vtr}`, `MOTORISTA: ${mot} | AUXILIAR: ${aux}`);
+                });
+                adicionarLinhaFina();
+            }
+
+            const outros = document.querySelectorAll('#outrosContainer .item');
+            if (outros.length > 0) {
+                adicionarLinha("OUTROS ÓRGÃOS:", true);
+                outros.forEach(o => {
+                    const nome = o.querySelector('.orgao-nome').value;
+                    const info = o.querySelector('.orgao-info').value;
+                    adicionarCampo(`  ${nome}`, info);
+                });
+                adicionarLinhaFina();
+            }
+            y += 3;
+
+            // 8. IMAGENS
+            const imagensComDados = imgs.filter(i => i !== null);
+            if (imagensComDados.length > 0) {
+                adicionarTitulo("8. IMAGENS DO LOCAL");
+                let imgCount = 1;
+                for (let img of imagensComDados) {
+                    verificarEspacoNovaPagina(70);
+                    try {
+                        doc.setFont("helvetica", "bold");
+                        doc.setFontSize(10);
+                        doc.setTextColor(0, 0, 0);
+                        doc.text(`FOTO ${imgCount}:`, margemEsquerda, y);
+                        y += 5;
+                        doc.addImage(img, "JPEG", margemEsquerda, y, 90, 60);
+                        y += 65;
+                        imgCount++;
+                    } catch (e) {
+                        console.error("Erro ao adicionar imagem:", e);
+                    }
+                }
+                y += 3;
+            }
+
+            // 9. OBSERVAÇÕES
+            const obs = document.getElementById('observacoes').value;
+            if (obs.trim()) {
+                adicionarTitulo("9. OBSERVAÇÕES");
+                adicionarCaixa(obs);
+            }
+
+            await adicionarRodape();
+            doc.save(fileName);
+            alert("PDF gerado com sucesso!");
+        }
+
+        // Salvar/Carregar rascunho
+        function salvarRascunho() {
+            alert("Funcionalidade de rascunho em desenvolvimento.");
+        }
+
+        function carregarRascunho() {
+            alert("Funcionalidade de rascunho em desenvolvimento.");
+        }
+
+        // Inicializar
+        document.addEventListener("DOMContentLoaded", function() {
+            criarImgs();
+            document.getElementById("btnVeiculo").addEventListener("click", addVeiculo);
+            document.getElementById("btnEnvolvido").addEventListener("click", addEnvolvido);
+            document.getElementById("btnDRV").addEventListener("click", addDRV);
+            document.getElementById("btnTeste").addEventListener("click", addTeste);
+            document.getElementById("btnDoc").addEventListener("click", addDoc);
+            document.getElementById("btnAMC").addEventListener("click", () => addOrgao("amc"));
+            document.getElementById("btnPEFOCE").addEventListener("click", () => addOrgao("pefoce"));
+            document.getElementById("btnPM").addEventListener("click", () => addOrgao("pm"));
+            document.getElementById("btnSAMU").addEventListener("click", () => addOrgao("samu"));
+            document.getElementById("btnRabecao").addEventListener("click", () => addOrgao("rabecao"));
+            document.getElementById("btnOutros").addEventListener("click", () => addOrgao("outros"));
+            document.getElementById("btnSalvar").addEventListener("click", salvarRascunho);
+            document.getElementById("btnCarregar").addEventListener("click", carregarRascunho);
+            document.getElementById("btnPDF").addEventListener("click", gerarPDF);
+        });
+    </script>
+</body>
+</html>
